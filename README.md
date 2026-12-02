@@ -46,7 +46,7 @@ The footer gains a one-line data credit while the feed is on.
             ▼                                         ▼
  ┌──────────────────────── Cloudflare Worker (api/) ────────────────────────┐
  │  fetch positions near the farm → filter & rank → look up routes (cached)  │
- │  → check routes are plausible → one shared JSON snapshot every 120 s      │
+ │  → check routes are plausible → one shared JSON snapshot every 60 s       │
  └──────────────────────────────── GET /api/flights ────────────────────────┘
                                         │
                                         ▼
@@ -55,7 +55,7 @@ The footer gains a one-line data credit while the feed is on.
 
 - **Visitors never contact the aviation services directly.** Their browsers
   ask only our `/api/flights`. Each active Worker instance shares a snapshot
-  for 120 seconds, up to 30 adsb.lol requests/hour per instance. adsb.lol also blocks requests made from
+  for 60 seconds, up to 60 adsb.lol requests/hour per instance. adsb.lol also blocks requests made from
   web pages on other sites, so a small server piece is required either way.
 - **GitHub Pages can't run server code**, so `/api/flights` runs as a
   Cloudflare Worker: a small program Cloudflare hosts for free and runs on
@@ -74,7 +74,7 @@ The footer gains a one-line data credit while the feed is on.
 
 | Service | What it provides | Used by | Cost / account |
 | --- | --- | --- | --- |
-| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, cached for 120 s by default | API key required by the feed. Data under the ODbL 1.0 license |
+| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, cached for 60 s by default | API key required by the feed. Data under the ODbL 1.0 license |
 | [ADSBDB](https://www.adsbdb.com/) | Callsign → airline and origin/destination airports; aircraft address → type and registration | Worker, cached for hours | Free, no key |
 | [Cloudflare Workers](https://workers.cloudflare.com/) | Hosts `/api/flights` | — | Free plan: 100,000 requests/day; account required |
 | [GitHub Pages](https://pages.github.com/) | Hosts the website (unchanged) | — | Existing |
@@ -104,7 +104,7 @@ The adsb.lol **My keys** page shows the request limits and usage for your key.
 
   | Data | Kept for |
   | --- | --- |
-  | Live position snapshot (shared within one Worker instance) | 120 s |
+  | Live position snapshot (shared within one Worker instance) | 60 s |
   | Route by callsign | 4 h when found, 1 h when unknown |
   | Aircraft details by address | 24 h |
   | Failed lookups | retried after 2 min |
@@ -184,11 +184,7 @@ with Google and GitHub.
    https://mcnair-flight-feed.mcnairfarms.workers.dev
    ```
 
-   Store the adsb.lol key on the Worker. Paste the full key at Wrangler's prompt.
-
-   ```sh
-   npx wrangler@4 secret put ADSBLOL_API_KEY --config api/wrangler.toml
-   ```
+   [Store the adsb.lol API key](#adsblol-api-key) on the Worker before checking the feed.
 
 4. **Check it works.** Open that address plus `/api/flights` in a browser.
    You should see JSON beginning `{"status":"live", …`. An empty `aircraft`
@@ -256,9 +252,21 @@ address works fine as-is.
 
 ### Configuration
 
-Server settings live in `api/wrangler.toml` under `[vars]`; redeploy after
-changing them. For local live development with `npm run dev`, set
+#### adsb.lol API key
+
+To store or rotate the production key, run this command from the repository root.
+Paste the full key at Wrangler's prompt and press Enter.
+
+```sh
+npx wrangler@4 secret put ADSBLOL_API_KEY --config api/wrangler.toml
+```
+
+For local live development with `npm run dev`, set
 `ADSBLOL_API_KEY` in the git-ignored root `.env` file. Demo mode needs no key.
+
+#### Server settings
+
+Server settings live in `api/wrangler.toml` under `[vars]`. Redeploy after changing them.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -269,7 +277,7 @@ changing them. For local live development with `npm run dev`, set
 | `FLIGHT_DISPLAY_RADIUS_NM` | `30` | Display radius |
 | `FLIGHT_STALE_AFTER_SECONDS` | `30` | Ignore older position reports |
 | `FLIGHT_REFRESH_SECONDS` | `10` | Browser refresh interval |
-| `FLIGHT_LIVE_CACHE_SECONDS` | `120` | Shared snapshot lifetime |
+| `FLIGHT_LIVE_CACHE_SECONDS` | `60` | Shared snapshot lifetime |
 | `FLIGHT_MAX_DISPLAYED` | `8` | Aircraft per snapshot |
 | `FLIGHT_ALLOWED_ORIGINS` | `https://www.example.com` | Sites allowed to call the API |
 | `ADSBLOL_BASE_URL` / `ADSBDB_BASE_URL` | public APIs | Override upstream addresses |

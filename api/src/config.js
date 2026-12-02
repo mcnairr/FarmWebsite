@@ -30,7 +30,7 @@ export const FLIGHT_CONFIG = Object.freeze({
   /** How often browsers poll /api/flights. */
   refreshSeconds: 10,
   /** How long one upstream position snapshot is shared by all visitors. */
-  liveCacheSeconds: 120,
+  liveCacheSeconds: 60,
   maxDisplayedAircraft: 8,
   /** Upstream request timeouts. Position data matters more than enrichment. */
   positionTimeoutMs: 4000,
