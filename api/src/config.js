@@ -62,6 +62,7 @@ export const FLIGHT_CONFIG = Object.freeze({
  * @property {number} routeCacheHours
  * @property {number} aircraftCacheHours
  * @property {string} adsbLolBaseUrl
+ * @property {string} adsbLolApiKey
  * @property {string} adsbdbBaseUrl
  * @property {readonly string[]} allowedOrigins
  * @property {{ name: string, region: string, latitude: number, longitude: number }} farm
@@ -87,6 +88,7 @@ export function loadConfig(env = {}) {
     liveCacheSeconds: num(env.FLIGHT_LIVE_CACHE_SECONDS, d.liveCacheSeconds, 1, 120),
     maxDisplayedAircraft: num(env.FLIGHT_MAX_DISPLAYED, d.maxDisplayedAircraft, 1, 20),
     adsbLolBaseUrl: url(env.ADSBLOL_BASE_URL, d.adsbLolBaseUrl),
+    adsbLolApiKey: env.ADSBLOL_API_KEY?.trim() ?? '',
     adsbdbBaseUrl: url(env.ADSBDB_BASE_URL, d.adsbdbBaseUrl),
     allowedOrigins: env.FLIGHT_ALLOWED_ORIGINS
       ? env.FLIGHT_ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)

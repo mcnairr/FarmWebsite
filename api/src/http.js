@@ -19,16 +19,17 @@ export class UpstreamError extends Error {
  *
  * @param {string} service  short name for logs
  * @param {string} url
- * @param {{ timeoutMs: number, fetchImpl?: typeof fetch }} options
+ * @param {{ timeoutMs: number, fetchImpl?: typeof fetch, headers?: Record<string, string>, redirect?: RequestRedirect }} options
  * @returns {Promise<{ status: number, body: unknown }>}
  */
-export async function fetchJson(service, url, { timeoutMs, fetchImpl = fetch }) {
+export async function fetchJson(service, url, { timeoutMs, fetchImpl = fetch, headers, redirect }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response;
   try {
     response = await fetchImpl(url, {
-      headers: { accept: 'application/json', 'user-agent': 'farm flight feed' },
+      headers: { accept: 'application/json', 'user-agent': 'farm flight feed', ...headers },
+      redirect,
       signal: controller.signal,
     });
   } catch (err) {

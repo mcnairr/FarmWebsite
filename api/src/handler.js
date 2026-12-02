@@ -46,7 +46,12 @@ export function createApp(config, { fetchImpl, now = Date.now, logger = createSt
       cache,
       logger,
       now,
-      aircraftProvider: createAdsbLolProvider({ baseUrl: config.adsbLolBaseUrl, timeoutMs: config.positionTimeoutMs, fetchImpl }),
+      aircraftProvider: createAdsbLolProvider({
+        baseUrl: config.adsbLolBaseUrl,
+        apiKey: config.adsbLolApiKey,
+        timeoutMs: config.positionTimeoutMs,
+        fetchImpl,
+      }),
       // Future paid fallback (e.g. FlightAware AeroAPI) would be appended here,
       // reading its key from a server-side secret.
       routeProviders: [adsbdb],

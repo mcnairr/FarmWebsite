@@ -9,16 +9,22 @@ import * as clean from '../sanitize.js';
 /** @typedef {import('../types.js').RawAdsbAircraft} RawAdsbAircraft */
 
 /**
- * @param {{ baseUrl: string, timeoutMs: number, fetchImpl?: typeof fetch }} options
+ * @param {{ baseUrl: string, apiKey: string, timeoutMs: number, fetchImpl?: typeof fetch }} options
  * @returns {import('../types.js').AircraftProvider}
  */
-export function createAdsbLolProvider({ baseUrl, timeoutMs, fetchImpl }) {
+export function createAdsbLolProvider({ baseUrl, apiKey, timeoutMs, fetchImpl }) {
   return {
     source: 'adsb_lol',
     async getNearbyAircraft(latitude, longitude, radiusNm) {
+      if (!apiKey) throw new UpstreamError('adsb.lol', 'ADSBLOL_API_KEY is missing');
       const radius = Math.max(1, Math.min(250, Math.round(radiusNm)));
       const url = `${baseUrl}/v2/point/${latitude.toFixed(4)}/${longitude.toFixed(4)}/${radius}`;
-      const { status, body } = await fetchJson('adsb.lol', url, { timeoutMs, fetchImpl });
+      const { status, body } = await fetchJson('adsb.lol', url, {
+        timeoutMs,
+        fetchImpl,
+        headers: { 'x-api-key': apiKey },
+        redirect: 'error',
+      });
       if (status === 404) throw new UpstreamError('adsb.lol', 'HTTP 404', 404);
       if (!clean.isObject(body) || !Array.isArray(body.ac)) {
         throw new UpstreamError('adsb.lol', 'unexpected response shape');

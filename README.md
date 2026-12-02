@@ -74,14 +74,12 @@ The footer gains a one-line data credit while the feed is on.
 
 | Service | What it provides | Used by | Cost / account |
 | --- | --- | --- | --- |
-| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, every 10 s at most | Free, no key. Data under the ODbL 1.0 license |
+| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, cached for 10 s by default | API key required by the feed. Data under the ODbL 1.0 license |
 | [ADSBDB](https://www.adsbdb.com/) | Callsign → airline and origin/destination airports; aircraft address → type and registration | Worker, cached for hours | Free, no key |
 | [Cloudflare Workers](https://workers.cloudflare.com/) | Hosts `/api/flights` | — | Free plan: 100,000 requests/day; account required |
 | [GitHub Pages](https://pages.github.com/) | Hosts the website (unchanged) | — | Existing |
 
-Neither aviation service publishes rate limits or uptime guarantees, which is
-why everything is cached and every failure is handled gracefully. adsb.lol
-offers optional API keys (adsb.lol/request) if they ever become necessary.
+The adsb.lol **My keys** page shows the request limits and usage for your key.
 
 ### Data behavior
 
@@ -186,6 +184,12 @@ with Google and GitHub.
    https://mcnair-flight-feed.mcnairfarms.workers.dev
    ```
 
+   Store the adsb.lol key on the Worker. Paste the full key at Wrangler's prompt.
+
+   ```sh
+   npx wrangler@4 secret put ADSBLOL_API_KEY --config api/wrangler.toml
+   ```
+
 4. **Check it works.** Open that address plus `/api/flights` in a browser.
    You should see JSON beginning `{"status":"live", …`. An empty `aircraft`
    list just means clear skies at the moment.
@@ -253,9 +257,8 @@ address works fine as-is.
 ### Configuration
 
 Server settings live in `api/wrangler.toml` under `[vars]`; redeploy after
-changing them. For local development, copy `.env.example` to `.env`. No API
-keys are needed today. Any future key (e.g. `FLIGHTAWARE_API_KEY`) must be
-stored as a Worker secret, never in the page or the repository.
+changing them. For local live development with `npm run dev`, set
+`ADSBLOL_API_KEY` in the git-ignored root `.env` file. Demo mode needs no key.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
