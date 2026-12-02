@@ -46,7 +46,7 @@ The footer gains a one-line data credit while the feed is on.
             ▼                                         ▼
  ┌──────────────────────── Cloudflare Worker (api/) ────────────────────────┐
  │  fetch positions near the farm → filter & rank → look up routes (cached)  │
- │  → check routes are plausible → one shared JSON snapshot every 10 s       │
+ │  → check routes are plausible → one shared JSON snapshot every 120 s      │
  └──────────────────────────────── GET /api/flights ────────────────────────┘
                                         │
                                         ▼
@@ -54,8 +54,8 @@ The footer gains a one-line data credit while the feed is on.
 ```
 
 - **Visitors never contact the aviation services directly.** Their browsers
-  ask only our `/api/flights`, so a hundred visitors still cause just one
-  adsb.lol request every 10 seconds. adsb.lol also blocks requests made from
+  ask only our `/api/flights`. Each active Worker instance shares a snapshot
+  for 120 seconds, up to 30 adsb.lol requests/hour per instance. adsb.lol also blocks requests made from
   web pages on other sites, so a small server piece is required either way.
 - **GitHub Pages can't run server code**, so `/api/flights` runs as a
   Cloudflare Worker: a small program Cloudflare hosts for free and runs on
@@ -74,7 +74,7 @@ The footer gains a one-line data credit while the feed is on.
 
 | Service | What it provides | Used by | Cost / account |
 | --- | --- | --- | --- |
-| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, cached for 10 s by default | API key required by the feed. Data under the ODbL 1.0 license |
+| [adsb.lol](https://www.adsb.lol/) | Live aircraft positions from volunteer ADS-B receivers: identity, callsign, position, altitude, speed, track | Worker, cached for 120 s by default | API key required by the feed. Data under the ODbL 1.0 license |
 | [ADSBDB](https://www.adsbdb.com/) | Callsign → airline and origin/destination airports; aircraft address → type and registration | Worker, cached for hours | Free, no key |
 | [Cloudflare Workers](https://workers.cloudflare.com/) | Hosts `/api/flights` | — | Free plan: 100,000 requests/day; account required |
 | [GitHub Pages](https://pages.github.com/) | Hosts the website (unchanged) | — | Existing |
@@ -104,7 +104,7 @@ The adsb.lol **My keys** page shows the request limits and usage for your key.
 
   | Data | Kept for |
   | --- | --- |
-  | Live position snapshot (shared by all visitors) | 10 s |
+  | Live position snapshot (shared within one Worker instance) | 120 s |
   | Route by callsign | 4 h when found, 1 h when unknown |
   | Aircraft details by address | 24 h |
   | Failed lookups | retried after 2 min |
@@ -269,7 +269,7 @@ changing them. For local live development with `npm run dev`, set
 | `FLIGHT_DISPLAY_RADIUS_NM` | `30` | Display radius |
 | `FLIGHT_STALE_AFTER_SECONDS` | `30` | Ignore older position reports |
 | `FLIGHT_REFRESH_SECONDS` | `10` | Browser refresh interval |
-| `FLIGHT_LIVE_CACHE_SECONDS` | `10` | Shared snapshot lifetime |
+| `FLIGHT_LIVE_CACHE_SECONDS` | `120` | Shared snapshot lifetime |
 | `FLIGHT_MAX_DISPLAYED` | `8` | Aircraft per snapshot |
 | `FLIGHT_ALLOWED_ORIGINS` | `https://www.example.com` | Sites allowed to call the API |
 | `ADSBLOL_BASE_URL` / `ADSBDB_BASE_URL` | public APIs | Override upstream addresses |
